@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Kilat</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e32;--panel2:#1a2942;--text:#f4f7fb;--muted:#9eacc2;--accent:#69e0c2;--accent2:#7da7ff;--bad:#ff7b88}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#20375b 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}
+.app{width:min(100%,650px)}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.08em;font-size:14px;color:var(--accent)}.pill{border:1px solid #31435e;padding:7px 12px;border-radius:99px;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(150deg,#17263d,#101a2c);border:1px solid #293b57;border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 24px 70px #0006}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:10px 0 12px}p{color:var(--muted);line-height:1.6}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+button{font:inherit;cursor:pointer;border:0}.primary{background:var(--accent);color:#08221d;font-weight:850;padding:14px 20px;border-radius:13px;width:100%;margin-top:18px}.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.hidden{display:none!important}.stats{display:flex;gap:10px;margin:22px 0}.stat{flex:1;background:#0c1728;border:1px solid #293b57;padding:12px;border-radius:14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px}
+.progress-wrap{height:7px;background:#263750;border-radius:99px;overflow:hidden;margin:18px 0 22px}.progress{height:100%;background:var(--accent);width:0%;transition:width .25s}
+.question-row{display:flex;justify-content:space-between;gap:12px;align-items:center}.timer{font-weight:850;color:var(--accent);background:#153b3a;padding:8px 12px;border-radius:11px;min-width:64px;text-align:center}.q{font-size:clamp(20px,4vw,26px);font-weight:800;line-height:1.35;margin:18px 0}
+.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;padding:15px 16px;border:1px solid #344762;background:#17263b;color:var(--text);border-radius:13px;transition:.15s}.answer:hover:not(:disabled){border-color:var(--accent2);background:#203451}.answer:disabled{cursor:default;opacity:1}.answer.correct{border-color:var(--accent);background:#123b36}.answer.wrong{border-color:var(--bad);background:#3a202c}.letter{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#2a3b55;margin-right:10px;font-size:12px;font-weight:900}
+.feedback{min-height:26px;margin-top:14px;font-weight:700}.feedback.good{color:var(--accent)}.feedback.no{color:var(--bad)}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:13px}
+.result{text-align:center}.score-big{font-size:68px;font-weight:950;color:var(--accent);line-height:1;margin:22px 0 8px}.result-mark{font-size:46px}
+@media(max-width:430px){body{padding:12px}.card{border-radius:19px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:17px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><div class="brand">⚡ KUIS KILAT</div><div class="pill">Mode cepat · 15 detik/soal</div></div>
+  <section class="card" id="start">
+    <div class="eyebrow">Tantangan pengetahuan</div>
+    <h1>Seberapa cepat<br>otakmu bekerja?</h1>
+    <p>Jawab 10 pertanyaan pilihan ganda. Setiap soal punya batas waktu 15 detik. Dapatkan skor tertinggi dan pecahkan rekor pribadimu!</p>
+    <div class="stats">
+      <div class="stat"><small>JUMLAH SOAL</small><strong>10</strong></div>
+      <div class="stat"><small>WAKTU / SOAL</small><strong>15 dtk</strong></div>
+      <div class="stat"><small>SKOR MAKS.</small><strong>100</strong></div>
+    </div>
+    <button class="primary" id="startBtn">Mulai kuis →</button>
+  </section>
+
+  <section class="card hidden" id="quiz">
+    <div class="question-row"><div class="eyebrow" id="counter">SOAL 1 / 10</div><div class="timer" id="timer">15s</div></div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="q" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="bottom"><span id="scoreLabel">Skor: 0</span><span>Pilih satu jawaban</span></div>
+    <button class="primary hidden" id="nextBtn">Soal berikutnya →</button>
+  </section>
+
+  <section class="card result hidden" id="result">
+    <div class="result-mark" id="resultMark">🏆</div>
+    <div class="eyebrow">Kuis selesai</div>
+    <h1 id="resultTitle">Luar biasa!</h1>
+    <div class="score-big" id="finalScore">0</div>
+    <p id="resultText"></p>
+    <div class="stats">
+      <div class="stat"><small>BENAR</small><strong id="correctCount">0</strong></div>
+      <div class="stat"><small>SALAH / HABIS WAKTU</small><strong id="wrongCount">0</strong></div>
+      <div class="stat"><small>AKURASI</small><strong id="accuracy">0%</strong></div>
+    </div>
+    <button class="primary" id="restartBtn">Main lagi ↻</button>
+  </section>
+</main>
+<script>
+const questions = [
+ {q:"Planet terbesar di Tata Surya adalah ...",a:["Bumi","Jupiter","Saturnus","Neptunus"],c:1,why:"Jupiter adalah planet terbesar di Tata Surya."},
+ {q:"Hasil dari 12 × 8 adalah ...",a:["86","92","96","108"],c:2,why:"12 × 8 = 96."},
+ {q:"Organ tubuh yang memompa darah adalah ...",a:["Paru-paru","Hati","Ginjal","Jantung"],c:3,why:"Jantung memompa darah ke seluruh tubuh."},
+ {q:"Proses tumbuhan membuat makanan disebut ...",a:["Fotosintesis","Respirasi","Evaporasi","Adaptasi"],c:0,why:"Fotosintesis menggunakan cahaya untuk membuat makanan."},
+ {q:"Satuan SI untuk gaya adalah ...",a:["Joule","Newton","Watt","Pascal"],c:1,why:"Gaya diukur dalam newton (N)."},
+ {q:"Benua terbesar di dunia adalah ...",a:["Afrika","Eropa","Asia","Amerika Selatan"],c:2,why:"Asia merupakan benua dengan wilayah terluas."},
+ {q:"Kata baku yang benar adalah ...",a:["Resiko","Apotik","Aktifitas","Risiko"],c:3,why:"Bentuk baku menurut KBBI adalah risiko."},
+ {q:"Jika x + 7 = 15, maka nilai x adalah ...",a:["6","7","8","9"],c:2,why:"x = 15 − 7 = 8."},
+ {q:"Gas yang paling banyak terdapat di atmosfer Bumi adalah ...",a:["Oksigen","Nitrogen","Karbon dioksida","Hidrogen"],c:1,why:"Sekitar 78% atmosfer Bumi adalah nitrogen."},
+ {q:"Hewan yang mengalami metamorfosis sempurna adalah ...",a:["Kupu-kupu","Belalang","Kecoa","Capung"],c:0,why:"Kupu-kupu melalui tahap telur, larva, pupa, dan imago."}
+];
+const $=id=>document.getElementById(id);
+let index=0,score=0,correct=0,remaining=15,tick=null,locked=false;
+function show(id){["start","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function start(){index=0;score=0;correct=0;show("quiz");render()}
+function render(){
+ locked=false;remaining=15;$("nextBtn").classList.add("hidden");$("feedback").textContent="";$("feedback").className="feedback";
+ const item=questions[index];$("counter").textContent=`SOAL ${index+1} / ${questions.length}`;$("progress").style.width=`${index/questions.length*100}%`;
+ $("question").textContent=item.q;$("scoreLabel").textContent=`Skor: ${score}`;
+ $("answers").innerHTML="";
+ item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span>${answer}`;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b)});
+ updateTimer();clearInterval(tick);tick=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(tick);choose(-1)}},1000);
+}
+function updateTimer(){$("timer").textContent=`${remaining}s`;$("timer").style.color=remaining<=5?"#ff9aa4":"var(--accent)"}
+function choose(choice){
+ if(locked)return;locked=true;clearInterval(tick);
+ const item=questions[index],buttons=[...$("answers").children],right=choice===item.c;
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ if(right){score+=10;correct++;$("feedback").textContent="✓ Tepat! "+item.why;$("feedback").className="feedback good"}
+ else{$("feedback").textContent=(choice===-1?"⌛ Waktu habis. ":"✕ Belum tepat. ")+item.why;$("feedback").className="feedback no"}
+ $("scoreLabel").textContent=`Skor: ${score}`;$("progress").style.width=`${(index+1)/questions.length*100}%`;
+ $("nextBtn").textContent=index===questions.length-1?"Lihat hasil →":"Soal berikutnya →";$("nextBtn").classList.remove("hidden");
+}
+function next(){if(index<questions.length-1){index++;render()}else finish()}
+function finish(){
+ show("result");$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=questions.length-correct;$("accuracy").textContent=`${correct/questions.length*100}%`;
+ let title,mark,msg;if(score===100){title="Sempurna!";mark="🏆";msg="Semua jawaban benar. Kecepatan dan ketelitianmu mantap!"}else if(score>=70){title="Kerja bagus!";mark="🚀";msg="Hasilmu kuat. Sedikit lagi menuju skor sempurna."}else if(score>=40){title="Terus berkembang!";mark="🔥";msg="Kamu sudah punya bekal. Coba lagi dan tingkatkan skormu."}else{title="Ayo coba lagi!";mark="💡";msg="Setiap percobaan bikin kamu makin jago. Gas lagi!"}
+ $("resultTitle").textContent=title;$("resultMark").textContent=mark;$("resultText").textContent=msg;
+}
+$("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("restartBtn").addEventListener("click",start);
+</script>
+</body>
+</html>
